@@ -1,97 +1,44 @@
-<div align="center">
+# Intro Skipper website
 
-<img src="assets/icons/logo.svg" alt="Intro Skipper Logo" width="128" height="128">
+Next.js landing page for the Intro Skipper Chrome and Firefox extensions.
 
-# Intro Skipper Landing Page
+## Run locally
 
-A modern, responsive landing page for the Intro Skipper browser extension - automatically skip intros, credits, and ads across streaming platforms.
-
-### 📥 Download & Install the Extension
-
-| Browser                                                                                                         | Download Link         | Status      |
-| --------------------------------------------------------------------------------------------------------------- | --------------------- | ----------- |
-| ![Chrome](https://img.shields.io/badge/Chrome-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)     | [Chrome Web Store](https://chromewebstore.google.com/detail/cdmmdficgnfnennlmjieepedoamgppgk) | ✅ Available |
-| ![Firefox](https://img.shields.io/badge/Firefox-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white) | [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/universal-intro-skipper/)  | ✅ Available |
-
-</div>
-
-## 🌟 Features
-
--   **Responsive Design**: Optimized for desktop, tablet, and mobile devices
--   **Dynamic Browser Detection**: Automatically detects user's browser and shows relevant download links
--   **GitHub Integration**: Live star count display from GitHub API
--   **Multi-page Structure**: Home, Contact, Privacy Policy, and 404 pages
--   **Dark/Light Mode**: Automatic theme switching based on user preference
--   **SEO Optimized**: Complete meta tags, Open Graph, and structured data
-
-## 📁 Project Structure
-
-```
-intro-skipper-landing/
-├── index.html          # Main landing page
-├── contact.html        # Contact form with Formspree integration
-├── privacy.html        # Privacy policy page
-├── 404.html           # Custom 404 error page
-├── _redirects         # Netlify routing configuration
-├── favicon.ico        # Website favicon
-├── assets/
-│   ├── site.webmanifest
-│   └── icons/
-│       ├── logo.svg
-│       ├── favicon.svg
-│       ├── favicon-96x96.png
-│       ├── apple-touch-icon.png
-│       ├── Chrome.svg
-│       ├── Firefox.svg
-│       ├── Edge.svg
-│       ├── web-app-manifest-192x192.png
-│       └── web-app-manifest-512x512.png
-└── README.md          # This file
+```shell
+npm install
+npm run dev
 ```
 
-## 🚀 Key Components
+Open http://localhost:3000 for the landing page and http://localhost:3000/feedback for the feedback form.
 
-### Dynamic Browser Detection
+## Configure feedback
 
--   Automatically detects Chrome, Firefox, Edge, or defaults to Chrome
--   Updates download buttons with browser-specific icons and links
--   Hides current browser from "Also available on" sections
+Copy `.env.example` to `.env.local` and fill in the values. Keep the local file and deployment secrets private.
 
-### GitHub Stars Integration
+1. In the Cloudflare dashboard, open **Turnstile** and create a Managed widget. Allow the production hostname (`introskipper.dsourav.com`) and your development hostname if needed.
+2. Set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` to the public site key and `TURNSTILE_SECRET_KEY` to the private key. Configure allowed hostnames in the Cloudflare dashboard.
+3. Configure the SMTP provider's host, port, username and password. Use port 587 with `SMTP_SECURE=false` for STARTTLS or port 465 with `SMTP_SECURE=true` for implicit TLS, according to the provider. Some providers require a dedicated app password.
+4. Set `SMTP_FROM` to a sender address authorized by your SMTP service, and `FEEDBACK_TO_EMAIL` to the personal email that should receive submissions. Optional visitor email is used as Reply-To.
+5. Restart the dev server or rebuild after setting the public site key.
 
--   Fetches live star count from GitHub API
--   Displays in navbar across all pages
--   Graceful fallback if API fails
+The form submits to `POST /api/feedback`. The server validates the fields and checks the Turnstile token and feedback action before using Nodemailer to deliver the message. Cloudflare's widget configuration controls allowed hostnames. If any required service configuration is missing, the form cannot send feedback.
 
-### Contact Form
+The Cloudflare dummy site keys can be used to preview the widget. The server checks the feedback action, so use a real widget for an end-to-end delivery test.
 
--   Powered by Formspree for form submissions
--   Success/error message handling
--   Responsive design with smooth animations
+## Deploy
 
-### SEO & Performance
+Deploy this project to a Next.js-compatible Node.js host with outbound HTTPS and SMTP access, and add the environment variables from `.env.example` to that host. Enable the correct production hostname in Turnstile before building the site. Both extension popups link to `https://introskipper.dsourav.com/feedback`.
 
--   Complete meta tags for social media sharing
--   JSON-LD structured data for search engines
--   Optimized images and lazy loading
--   Fast loading with CDN resources
+The former `/contact`, `/contact.html`, `/index.html` and `/privacy.html` URLs redirect to their new counterparts.
 
-## 🤝 Contributing
+```shell
+npm run lint
+npm run build
+npm start
+```
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test across different devices and browsers
-5. Submit a pull request
+## References
 
-## 📞 Support
-
-For issues or questions:
-
--   Open an issue on GitHub
--   Contact via the website's contact form
--   Email: [sourav@dsourav.com](mailto:sourav@dsourav.com)
-
----
-
-**Made with ❤️ for streamers everywhere**
+- [Cloudflare Turnstile](https://developers.cloudflare.com/turnstile/get-started/)
+- [Server-side token validation](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/)
+- [Nodemailer SMTP configuration](https://nodemailer.com/smtp/)
